@@ -2,9 +2,9 @@ name: Test Microservices
 
 on:
   push:
-    branches: [aula-01]
+    branches: [minha-branch]
   pull_request:
-    branches: [aula-01]
+    branches: [minha-branch]
 
 jobs:
   test-auth-service:
