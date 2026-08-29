@@ -26,10 +26,10 @@ jobs:
       - name: Create .env  for all services
         working-directory: burguer-app
         run: |
-          echo "MONGO_URI=${{ secrets.MONGO_URI }}" > user-service/.env
-          echo "MONGO_URI=${{ secrets.MONGO_URI }}" > auth-service/.env
-          echo "MONGO_URI=${{ secrets.MONGO_URI }}" > product-service/.env
-          echo "MONGO_URI=${{ secrets.MONGO_URI }}" > order-service/.env
+          echo "MONGO_URI=${{ secrets.MONGO_URI }}" >> user-service/.env
+          echo "MONGO_URI=${{ secrets.MONGO_URI }}" >> auth-service/.env
+          echo "MONGO_URI=${{ secrets.MONGO_URI }}" >> product-service/.env
+          echo "MONGO_URI=${{ secrets.MONGO_URI }}" >> order-service/.env
 
       - name: Build and run Docker containers
         working-directory: burguer-app
@@ -40,34 +40,29 @@ jobs:
       - name: Waiting for mongo initialize
         run: sleep 20
 
-      - name: Valida Injeção da Secret
-        env:
-          MONGO_URI: ${{ secrets.MONGO_URI }}
+      - name: Test auth-service
+        working-directory: burguer-app/auth-service
         run: |
-          if [ -z "$MONGO_URI" ]; then
-            echo "FALHA: A variável MONGO_URI está vazia. O runner não encontrou a Secret no repositório."
-            exit 1
-          else
-            echo "SUCESSO: A variável foi carregada (valor mascarado pelo GitHub)."
-          fi
+          pip install -r requirements.txt
+          pytest -v
 
-      # - name: Test user-service
-      #   working-directory: burguer-app/user-service
-      #   run: |
-      #     pip install -r requirements.txt
-      #     pytest -v
+      - name: Test user-service
+        working-directory: burguer-app/user-service
+        run: |
+          pip install -r requirements.txt
+          pytest -v
 
-      # - name: Test order-service
-      #   working-directory: burguer-app/order-service
-      #   run: |
-      #     pip install -r requirements.txt
-      #     pytest -v
+      - name: Test order-service
+        working-directory: burguer-app/order-service
+        run: |
+          pip install -r requirements.txt
+          pytest -v
 
-      # - name: Test product-service
-      #   working-directory: burguer-app/product-service
-      #   run: |
-      #     pip install -r requirements.txt
-      #     pytest -v
+      - name: Test product-service
+        working-directory: burguer-app/product-service
+        run: |
+          pip install -r requirements.txt
+          pytest -v
 
       - name: Stop containers
         working-directory: burguer-app
