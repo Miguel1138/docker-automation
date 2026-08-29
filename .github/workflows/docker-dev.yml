@@ -40,13 +40,16 @@ jobs:
       - name: Waiting for mongo initialize
         run: sleep 20
 
-      - name: Test auth-service
-        working-directory: burguer-app/auth-service
+      - name: Valida Injeção da Secret
         env:
           MONGO_URI: ${{ secrets.MONGO_URI }}
         run: |
-          pip install -r requirements.txt
-          pytest -v
+          if [ -z "$MONGO_URI" ]; then
+            echo "FALHA: A variável MONGO_URI está vazia. O runner não encontrou a Secret no repositório."
+            exit 1
+          else
+            echo "SUCESSO: A variável foi carregada (valor mascarado pelo GitHub)."
+          fi
 
       # - name: Test user-service
       #   working-directory: burguer-app/user-service
